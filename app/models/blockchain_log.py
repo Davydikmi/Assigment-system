@@ -12,7 +12,7 @@ class BlockchainLog(Base):
     action = Column(String(50), nullable=False)  # e.g., "SUBMITTED", "GRADED", "VERIFIED"
     block_index = Column(Integer, nullable=False)
     block_hash = Column(String(64), nullable=False)
-    metadata = Column(Text, nullable=True)  # JSON metadata for the action
+    action_metadata = Column(Text, nullable=True)  # JSON metadata for the action
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     # Relationships

@@ -49,7 +49,7 @@ def register_user(
         )
 
     try:
-        selected_role = UserRole(role)
+        selected_role = UserRole(role.strip().upper())
     except ValueError:
         selected_role = UserRole.STUDENT
 
@@ -125,7 +125,8 @@ def api_register(user_data: dict, db: Session = Depends(get_db)):
     if UserRepository.get_user_by_username(db, user_data.get("username")) or UserRepository.get_user_by_email(db, user_data.get("email")):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Username or email already registered")
 
-    role = UserRole(user_data.get("role", UserRole.STUDENT.value))
+    role_value = str(user_data.get("role", UserRole.STUDENT.value)).strip().upper()
+    role = UserRole(role_value)
     user = AuthService.register_user(
         db,
         username=user_data.get("username"),

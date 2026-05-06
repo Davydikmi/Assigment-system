@@ -20,8 +20,8 @@
                     <li class="nav-item">
                         <a class="nav-link" href="/">Home</a>
                     </li>
-                    {% if request.session.user_id %}
-                    {% if request.session.user_role == 'TEACHER' %}
+                    {% if request.scope.get('session', {}).get('user_id') %}
+                    {% if request.scope.get('session', {}).get('user_role') == 'TEACHER' %}
                     <li class="nav-item">
                         <a class="nav-link" href="/teacher/dashboard">Teacher Dashboard</a>
                     </li>

@@ -22,7 +22,7 @@ def _redirect_to_assignments() -> RedirectResponse:
 @router.get("/student/dashboard", response_class=HTMLResponse)
 def student_dashboard(request: Request, current_user=Depends(student_required), db: Session = Depends(get_db)):
     assignments = AssignmentRepository.get_all_assignments(db)
-    submissions = SubmissionRepository.get_student_submissions(db, current_user.id)
+    submissions = SubmissionRepository.get_submissions_by_student(db, current_user.id)
     active_submissions = [s for s in submissions if s.status != SubmissionStatus.DELETED]
     graded_submissions = [s for s in submissions if s.status == SubmissionStatus.GRADED]
     pending_submissions = [s for s in active_submissions if s.status != SubmissionStatus.GRADED]
