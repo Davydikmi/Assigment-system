@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Block Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5">Block #{{ block.index }} Details</h1>
+            <p class="text-muted">Full block information and verification</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Block Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Block Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Index</label>
+                            <p class="fs-5"><span class="badge bg-primary">{{ block.index }}</span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Nonce</label>
+                            <p class="fs-5"><code>{{ block.nonce }}</code></p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <label class="form-label text-muted">Timestamp</label>
+                            <p class="fs-5"><code>{{ block.timestamp }}</code></p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <label class="form-label text-muted">Hash</label>
+                            <p class="fs-5 text-break">
+                                <code class="bg-light p-2 d-inline-block">{{ block.hash }}</code>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <label class="form-label text-muted">Previous Hash</label>
+                            <p class="fs-5 text-break">
+                                <code class="bg-light p-2 d-inline-block">{{ block.previous_hash }}</code>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block Data -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Block Data</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <label class="form-label text-muted">Full JSON</label>
+                            <pre class="bg-light p-3 rounded text-break" style="max-height: 600px; overflow-y: auto;"><code>{{ block_json }}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Quick Stats -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted">Block Type</small>
+                        <p class="mb-0">
+                            {% if block.data.type == 'genesis' %}
+                                <span class="badge bg-success">Genesis Block</span>
+                            {% elif block.data.action %}
+                                <span class="badge bg-info">{{ block.data.action|upper }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Data Block</span>
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    {% if block.data.action == 'submit' %}
+                    <div class="mb-3">
+                        <small class="text-muted">Submission ID</small>
+                        <p class="mb-0"><code>{{ block.data.submission_id }}</code></p>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Student ID</small>
+                        <p class="mb-0"><code>{{ block.data.student_id }}</code></p>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Assignment ID</small>
+                        <p class="mb-0"><code>{{ block.data.assignment_id }}</code></p>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Version</small>
+                        <p class="mb-0"><code>{{ block.data.version }}</code></p>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">File Hash</small>
+                        <p class="mb-0 text-break"><code style="font-size: 0.75rem;">{{ block.data.file_hash }}</code></p>
+                    </div>
+                    {% elif block.data.action == 'grade' %}
+                    <div class="mb-3">
+                        <small class="text-muted">Submission ID</small>
+                        <p class="mb-0"><code>{{ block.data.submission_id }}</code></p>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Grade</small>
+                        <p class="mb-0"><code>{{ block.data.grade }}/100</code></p>
+                    </div>
+                    {% elif block.data.action == 'delete' %}
+                    <div class="mb-3">
+                        <small class="text-muted">Submission ID</small>
+                        <p class="mb-0"><code>{{ block.data.submission_id }}</code></p>
+                    </div>
+                    {% elif block.data.action == 'restore' %}
+                    <div class="mb-3">
+                        <small class="text-muted">Submission ID</small>
+                        <p class="mb-0"><code>{{ block.data.submission_id }}</code></p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Navigation</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/blockchain/explorer" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-left"></i> Back to Explorer
+                        </a>
+                        {% if block.index > 0 %}
+                        <a href="/blockchain/blocks/{{ block.index - 1 }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-chevron-up"></i> Previous Block
+                        </a>
+                        {% endif %}
+                        <a href="/blockchain/blocks/{{ block.index + 1 }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-chevron-down"></i> Next Block
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

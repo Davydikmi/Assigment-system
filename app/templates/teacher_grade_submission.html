@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Grade Submission - Teacher Module{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Grade Submission</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Student:</strong> {{ submission.student.username }}</p>
+                <p><strong>Assignment:</strong> {{ assignment.title }}</p>
+                <p><strong>File:</strong> <a href="/teacher/submissions/{{ submission.id }}/download">{{ submission.file_name }}</a></p>
+                <p><strong>Status:</strong> <span class="badge bg-{{ 'success' if submission.status == 'GRADED' else 'warning' }}">{{ submission.status }}</span></p>
+
+                {% if submission.status == 'GRADED' %}
+                <div class="alert alert-success">This submission is already graded and locked.</div>
+                {% endif %}
+
+                <form method="POST" action="/teacher/submissions/{{ submission.id }}/grade">
+                    <div class="mb-3">
+                        <label for="grade" class="form-label">Grade</label>
+                        <input type="number" step="0.1" min="0" max="100" class="form-control" id="grade" name="grade" value="{{ submission.grade if submission.grade is not none else '' }}" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100" {% if submission.status == 'GRADED' %}disabled{% endif %}>Submit Grade</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

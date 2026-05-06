@@ -1,0 +1,12 @@
+[
+  {
+    "index": 0,
+    "timestamp": "2026-05-06T17:01:49.735536",
+    "data": {
+      "type": "genesis"
+    },
+    "previous_hash": "0",
+    "nonce": 0,
+    "hash": "b9b58d6aaa34223d5279b59eb4c632df490666003669dd666ed3f58c73369ba0"
+  }
+]

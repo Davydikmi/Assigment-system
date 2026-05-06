@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Student Work Submission System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1>Dashboard</h1>
+        <p class="text-muted">Welcome, {{ user.username }} {% if user.role %}({{ user.role.value|capitalize }}){% endif %}</p>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Submissions</h5>
+                <p class="card-text display-4" id="totalSubmissions">0</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Graded</h5>
+                <p class="card-text display-4" id="gradedSubmissions">0</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Pending Review</h5>
+                <p class="card-text display-4" id="ungradedSubmissions">0</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Total Users</h5>
+                <p class="card-text display-4" id="totalUsers">0</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Blockchain Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><strong>Chain Length:</strong> <span id="chainLength">1</span></p>
+                        <p><strong>Chain Status:</strong> <span id="chainValid" class="badge bg-success">Valid</span></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Blocks Mined:</strong> <span id="blocksMined">1</span></p>
+                        <p><strong>Submissions Recorded:</strong> <span id="submissionsRecorded">0</span></p>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/blockchain/chain" class="btn btn-sm btn-info">View Full Chain</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <a href="/submit" class="btn btn-primary btn-lg">📤 Submit Assignment</a>
+        <a href="/submissions" class="btn btn-secondary btn-lg">📋 View Submissions</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function loadStats() {
+        try {
+            const response = await fetch('/api/dashboard/stats');
+            const data = await response.json();
+            
+            document.getElementById('totalSubmissions').textContent = data.total_submissions;
+            document.getElementById('gradedSubmissions').textContent = data.graded_submissions;
+            document.getElementById('ungradedSubmissions').textContent = data.ungraded_submissions;
+            document.getElementById('totalUsers').textContent = data.total_users;
+        } catch (error) {
+            console.error('Error loading stats:', error);
+        }
+    }
+
+    async function loadBlockchainStats() {
+        try {
+            const response = await fetch('/api/blockchain/info');
+            const data = await response.json();
+            
+            document.getElementById('chainLength').textContent = data.chain_length;
+            document.getElementById('blocksMined').textContent = data.chain_length;
+            document.getElementById('chainValid').textContent = data.is_valid ? 'Valid' : 'Invalid';
+            document.getElementById('chainValid').className = data.is_valid ? 'badge bg-success' : 'badge bg-danger';
+        } catch (error) {
+            console.error('Error loading blockchain stats:', error);
+        }
+    }
+
+    loadStats();
+    loadBlockchainStats();
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Assignment - Student Work Submission System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">📤 Submit Assignment</h4>
+            </div>
+            <div class="card-body">
+                <form id="submissionForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="assignment_name" class="form-label">Assignment Name</label>
+                        <input type="text" class="form-control" id="assignment_name" name="assignment_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description (Optional)</label>
+                        <textarea class="form-control" id="description" name="description" rows="4"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Upload File</label>
+                        <input type="file" class="form-control" id="file" name="file" required>
+                        <small class="text-muted">Maximum file size: 10 MB</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Submit Assignment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('submissionForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        
+        try {
+            const response = await fetch('/api/submissions/upload', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                alert('Submission successful! Your work has been recorded on the blockchain.');
+                window.location.href = '/dashboard';
+            } else {
+                alert('Submission failed: ' + result.detail);
+            }
+        } catch (error) {
+            alert('Error: ' + error.message);
+        }
+    });
+</script>
+{% endblock %}

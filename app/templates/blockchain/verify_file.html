@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Verify File in Blockchain{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4">Verify File in Blockchain</h1>
+            <p class="text-muted">Upload a file to check if it exists in the blockchain</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Upload Form -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Upload File for Verification</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Select File</label>
+                            <input 
+                                type="file" 
+                                class="form-control" 
+                                id="file" 
+                                name="file" 
+                                required
+                                accept="*/*"
+                            />
+                            <small class="text-muted">
+                                The file will be hashed using SHA256 and searched in the blockchain.
+                            </small>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-upload"></i> Verify File
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% if result %}
+            <!-- Verification Results -->
+            <div class="card mb-4">
+                <div class="card-header {% if result.found %}bg-success{% else %}bg-warning{% endif %} text-{% if result.found %}white{% else %}dark{% endif %}">
+                    <h5 class="mb-0">Verification Results</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted">File Name</label>
+                        <p class="fs-5"><code>{{ result.file_name }}</code></p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted">SHA256 Hash</label>
+                        <p class="fs-5 text-break">
+                            <code class="bg-light p-2 d-inline-block" style="font-size: 0.85rem;">
+                                {{ result.file_hash }}
+                            </code>
+                        </p>
+                    </div>
+
+                    <hr />
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Status</label>
+                        {% if result.found %}
+                        <div class="alert alert-success" role="alert">
+                            <i class="bi bi-check-circle-fill"></i> <strong>Found in Blockchain!</strong>
+                            <p class="mb-0">This file exists in {{ result.matching_records|length }} block(s).</p>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-warning" role="alert">
+                            <i class="bi bi-exclamation-circle-fill"></i> <strong>Not Found in Blockchain</strong>
+                            <p class="mb-0">This file does not appear in any blockchain record.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if result.matching_records %}
+                    <hr />
+
+                    <div>
+                        <label class="form-label text-muted">Matching Records</label>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Block Index</th>
+                                        <th>Timestamp</th>
+                                        <th>Action</th>
+                                        <th>Submission ID</th>
+                                        <th>Student ID</th>
+                                        <th>Assignment ID</th>
+                                        <th>Version</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for record in result.matching_records %}
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-primary">{{ record.index }}</span>
+                                        </td>
+                                        <td>
+                                            <small>{{ record.timestamp }}</small>
+                                        </td>
+                                        <td>
+                                            {% if record.action == 'submit' %}
+                                                <span class="badge bg-info">Submit</span>
+                                            {% elif record.action == 'grade' %}
+                                                <span class="badge bg-warning text-dark">Grade</span>
+                                            {% elif record.action == 'delete' %}
+                                                <span class="badge bg-danger">Delete</span>
+                                            {% elif record.action == 'restore' %}
+                                                <span class="badge bg-success">Restore</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ record.action }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <code>{{ record.submission_id or '-' }}</code>
+                                        </td>
+                                        <td>
+                                            <code>{{ record.student_id or '-' }}</code>
+                                        </td>
+                                        <td>
+                                            <code>{{ record.assignment_id or '-' }}</code>
+                                        </td>
+                                        <td>
+                                            <code>{{ record.version or '-' }}</code>
+                                        </td>
+                                        <td>
+                                            <a href="/blockchain/blocks/{{ record.index }}" class="btn btn-sm btn-outline-primary">
+                                                View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Information -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">How It Works</h5>
+                </div>
+                <div class="card-body">
+                    <ol class="mb-0">
+                        <li>Upload a file from your computer</li>
+                        <li>The system computes the SHA256 hash of the file</li>
+                        <li>The blockchain is searched for matching file hashes</li>
+                        <li>All matching submission records are displayed</li>
+                        <li>You can view full block details for each match</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Navigation -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Navigation</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/blockchain/explorer" class="btn btn-outline-primary">
+                            <i class="bi bi-collection"></i> Blockchain Explorer
+                        </a>
+                        <a href="/blockchain/verify-chain" class="btn btn-outline-success">
+                            <i class="bi bi-check-circle"></i> Verify Chain
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SHA256 Info -->
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">SHA256 Hashing</h5>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-0">
+                        SHA256 is a cryptographic hash function that produces a 256-bit (32-byte) hash value. It's used to:
+                    </p>
+                    <ul class="small mt-2 mb-0">
+                        <li>Create unique file fingerprints</li>
+                        <li>Detect file tampering</li>
+                        <li>Verify file authenticity</li>
+                        <li>Link blockchain blocks</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

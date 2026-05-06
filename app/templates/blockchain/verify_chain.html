@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Blockchain{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4">Verify Blockchain</h1>
+            <p class="text-muted">Check the integrity of the entire blockchain</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Verification Result -->
+            <div class="card mb-4">
+                <div class="card-header {% if is_valid %}bg-success{% else %}bg-danger{% endif %} text-white">
+                    <h5 class="mb-0">Verification Result</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center py-5">
+                        {% if is_valid %}
+                        <div class="mb-3">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+                        </div>
+                        <h3 class="text-success">Blockchain is Valid</h3>
+                        <p class="text-muted">All blocks have been verified and the chain is intact.</p>
+                        {% else %}
+                        <div class="mb-3">
+                            <i class="bi bi-x-circle-fill text-danger" style="font-size: 4rem;"></i>
+                        </div>
+                        <h3 class="text-danger">Blockchain is Invalid</h3>
+                        <p class="text-muted">The blockchain has been tampered with or corrupted.</p>
+                        {% endif %}
+                    </div>
+
+                    <hr />
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Total Blocks</label>
+                            <p class="fs-5">
+                                <span class="badge bg-primary">{{ block_count }}</span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">Status</label>
+                            <p class="fs-5">
+                                {% if is_valid %}
+                                <span class="badge bg-success">✓ Valid</span>
+                                {% else %}
+                                <span class="badge bg-danger">✗ Invalid</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verification Details -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Verification Details</h5>
+                </div>
+                <div class="card-body">
+                    <h6>The following checks were performed:</h6>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" checked disabled>
+                                <label class="form-check-label">
+                                    All block hashes are valid
+                                </label>
+                            </div>
+                        </li>
+                        <li class="list-group-item">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" checked disabled>
+                                <label class="form-check-label">
+                                    All previous hash links are correct
+                                </label>
+                            </div>
+                        </li>
+                        <li class="list-group-item">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" checked disabled>
+                                <label class="form-check-label">
+                                    Chain linkage is unbroken
+                                </label>
+                            </div>
+                        </li>
+                        <li class="list-group-item">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" checked disabled>
+                                <label class="form-check-label">
+                                    Genesis block is present
+                                </label>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Security Information -->
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Security Information</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Hash Algorithm:</strong> SHA256
+                    </p>
+                    <p class="mb-2">
+                        <strong>Chain Persistence:</strong> JSON File (data/blockchain.json)
+                    </p>
+                    <p class="mb-0">
+                        <strong>Immutability:</strong> Each block contains the hash of the previous block, making tampering immediately detectable.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Navigation -->
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Navigation</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/blockchain/explorer" class="btn btn-outline-primary">
+                            <i class="bi bi-collection"></i> Blockchain Explorer
+                        </a>
+                        <a href="/blockchain/verify-file" class="btn btn-outline-success">
+                            <i class="bi bi-file-earmark"></i> Verify File
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Card -->
+            <div class="card mt-3">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Quick Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted">Blockchain Height</small>
+                        <p class="fs-5 mb-0">{{ block_count - 1 }} ({{ block_count }} blocks)</p>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Chain Status</small>
+                        <p class="mb-0">
+                            {% if is_valid %}
+                            <span class="badge bg-success">Healthy</span>
+                            {% else %}
+                            <span class="badge bg-danger">Compromised</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

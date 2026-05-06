@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}{{ assignment.title }} - Student Module{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>{{ assignment.title }}</h1>
+        <p class="text-muted">Assignment details, your submission history, and grading status.</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="/student/assignments" class="btn btn-secondary">Back to Assignments</a>
+    </div>
+</div>
+
+<div class="row gy-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Description</h5>
+                <p>{{ assignment.description or 'No description provided.' }}</p>
+                <p><strong>Deadline:</strong> {{ assignment.deadline.strftime('%Y-%m-%d %H:%M') }}</p>
+                <p><strong>Resubmission:</strong> {{ 'Allowed' if assignment.allow_resubmit else 'Not allowed' }}</p>
+                {% if latest %}
+                <p><strong>Latest version:</strong> {{ latest.version }}</p>
+                <p><strong>Status:</strong> <span class="badge bg-{{ 'success' if latest.status.value == 'GRADED' else ('secondary' if latest.status.value == 'DELETED' else 'warning') }}">{{ latest.status.value }}</span></p>
+                <p><strong>Grade:</strong> {{ latest.grade if latest.grade is not none else 'Not graded' }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">Submit Your Work</h5>
+            </div>
+            <div class="card-body">
+                {% if status_message %}
+                <div class="alert alert-warning">{{ status_message }}</div>
+                {% endif %}
+                {% if can_submit %}
+                <form method="POST" action="/student/assignments/{{ assignment.id }}/submit" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Upload File</label>
+                        <input type="file" class="form-control" id="file" name="file" required>
+                        <small class="form-text text-muted">Max file size: 10 MB</small>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Upload Submission</button>
+                </form>
+                {% else %}
+                <div class="alert alert-secondary">You cannot upload a new submission for this assignment.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">Submission History</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Version</th>
+                            <th>Submitted At</th>
+                            <th>Status</th>
+                            <th>Grade</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for submission in submissions %}
+                        <tr>
+                            <td>{{ submission.version }}</td>
+                            <td>{{ submission.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td><span class="badge bg-{{ 'success' if submission.status.value == 'GRADED' else ('secondary' if submission.status.value == 'DELETED' else 'warning') }}">{{ submission.status.value }}</span></td>
+                            <td>{{ submission.grade if submission.grade is not none else '—' }}</td>
+                            <td>
+                                <a href="/student/submissions/{{ submission.id }}/download" class="btn btn-sm btn-outline-primary">Download</a>
+                                {% if submission.status.value == 'DELETED' %}
+                                <form action="/student/submissions/{{ submission.id }}/restore" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Restore</button>
+                                </form>
+                                {% else %}
+                                <form action="/student/submissions/{{ submission.id }}/delete" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger" {% if submission.status.value == 'GRADED' %}disabled{% endif %}>Delete</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4">No submissions yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

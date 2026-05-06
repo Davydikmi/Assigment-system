@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Assignments - Teacher Module{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>Your Assignments</h1>
+        <p class="text-muted">Review, edit, or delete assignments created by you.</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="/teacher/assignments/new" class="btn btn-success">Create New Assignment</a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th>Deadline</th>
+                    <th>Submissions</th>
+                    <th>Graded</th>
+                    <th>Ungraded</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in assignments %}
+                <tr>
+                    <td>{{ item.assignment.title }}</td>
+                    <td>{{ item.assignment.deadline.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ item.submission_count }}</td>
+                    <td>{{ item.graded_count }}</td>
+                    <td>{{ item.ungraded_count }}</td>
+                    <td>
+                        <a href="/teacher/assignments/{{ item.assignment.id }}" class="btn btn-sm btn-primary">View</a>
+                        <a href="/teacher/assignments/{{ item.assignment.id }}/edit" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <form action="/teacher/assignments/{{ item.assignment.id }}/delete" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this assignment?')">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-4">No assignments created yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - Assignment System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1>Teacher Dashboard</h1>
+                <p class="text-muted">Manage assignments, review submissions, and grade student work.</p>
+            </div>
+            <a href="/teacher/assignments/new" class="btn btn-success">Create Assignment</a>
+        </div>
+    </div>
+</div>
+
+<div class="row gy-3">
+    <div class="col-md-3">
+        <div class="card border-primary shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Assignments</h5>
+                <p class="display-5 mb-0">{{ total_assignments }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-info shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Submissions</h5>
+                <p class="display-5 mb-0">{{ total_submissions }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-success shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Graded</h5>
+                <p class="display-5 mb-0">{{ graded_submissions }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-warning shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Ungraded</h5>
+                <p class="display-5 mb-0">{{ ungraded_submissions }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">Your Assignments</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if assignments %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Deadline</th>
+                                <th>Submissions</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for assignment in assignments %}
+                            <tr>
+                                <td>{{ assignment.title }}</td>
+                                <td>{{ assignment.deadline.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>{{ assignment.submissions|length }}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ assignment.deadline.strftime('%Y-%m-%d %H:%M') }}</span>
+                                </td>
+                                <td>
+                                    <a href="/teacher/assignments/{{ assignment.id }}" class="btn btn-sm btn-outline-primary">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="p-4">
+                    <p class="mb-0">You have not created any assignments yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

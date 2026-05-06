@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Student Work Submission System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="jumbotron bg-light p-5 rounded-lg m-3">
+            <h1 class="display-4">Welcome to the Student Work Submission System</h1>
+            <p class="lead">A blockchain-based platform for secure submission and grading of student work</p>
+            <hr class="my-4">
+            <p>Submit your assignments, track your progress, and see your grades in a secure blockchain-verified system.</p>
+            {% if request.session.user_id %}
+            <a class="btn btn-primary btn-lg" href="/dashboard" role="button">Go to Dashboard</a>
+            <a class="btn btn-secondary btn-lg ms-2" href="/logout" role="button">Logout</a>
+            {% else %}
+            <a class="btn btn-primary btn-lg" href="/register" role="button">Get Started</a>
+            <a class="btn btn-secondary btn-lg ms-2" href="/login" role="button">Login</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">📤 Easy Submission</h5>
+                <p class="card-text">Upload your work easily with our intuitive submission system.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">⛓️ Blockchain Verified</h5>
+                <p class="card-text">All submissions are recorded on a secure blockchain for verification.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">📊 Real-time Grades</h5>
+                <p class="card-text">View your grades and feedback instantly after grading.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

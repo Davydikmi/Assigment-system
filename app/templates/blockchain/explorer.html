@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Blockchain Explorer{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4">Blockchain Explorer</h1>
+            <p class="text-muted">View all blocks in the blockchain</p>
+        </div>
+    </div>
+
+    {% if blocks %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info" role="alert">
+                <strong>Total Blocks:</strong> {{ blocks|length }}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Index</th>
+                            <th>Timestamp</th>
+                            <th>Action</th>
+                            <th>Hash</th>
+                            <th>Previous Hash</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for block in blocks %}
+                        <tr>
+                            <td>
+                                <span class="badge bg-primary">{{ block.index }}</span>
+                            </td>
+                            <td>
+                                <small>{{ block.timestamp }}</small>
+                            </td>
+                            <td>
+                                {% if block.action == 'genesis' %}
+                                    <span class="badge bg-success">Genesis</span>
+                                {% elif block.action == 'submit' %}
+                                    <span class="badge bg-info">Submit</span>
+                                {% elif block.action == 'grade' %}
+                                    <span class="badge bg-warning text-dark">Grade</span>
+                                {% elif block.action == 'delete' %}
+                                    <span class="badge bg-danger">Delete</span>
+                                {% elif block.action == 'restore' %}
+                                    <span class="badge bg-success">Restore</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ block.action }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <code class="text-truncate d-inline-block" style="max-width: 200px;" title="{{ block.hash }}">
+                                    {{ block.hash[:16] }}...
+                                </code>
+                            </td>
+                            <td>
+                                <code class="text-truncate d-inline-block" style="max-width: 200px;" title="{{ block.previous_hash }}">
+                                    {{ block.previous_hash[:16] }}...
+                                </code>
+                            </td>
+                            <td>
+                                <a href="/blockchain/blocks/{{ block.index }}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-warning" role="alert">
+                <strong>No blocks found</strong>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row mt-5 pt-4 border-top">
+        <div class="col-12">
+            <h5>Blockchain Tools</h5>
+            <div class="btn-group" role="group">
+                <a href="/blockchain/verify-chain" class="btn btn-outline-primary">
+                    <i class="bi bi-check-circle"></i> Verify Chain
+                </a>
+                <a href="/blockchain/verify-file" class="btn btn-outline-success">
+                    <i class="bi bi-file-earmark"></i> Verify File
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

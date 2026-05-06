@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Assignments - Student Module{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>Assignments</h1>
+        <p class="text-muted">Browse available assignments and view your submission status.</p>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th>Deadline</th>
+                    <th>Submission</th>
+                    <th>Grade</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in assignments %}
+                <tr>
+                    <td>{{ row.assignment.title }}</td>
+                    <td>{{ row.assignment.deadline.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        {% if row.latest %}
+                            <span class="badge bg-{{ 'success' if row.latest.status.value == 'GRADED' else 'warning' }}">{{ row.latest.status.value }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Not submitted</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if row.latest and row.latest.grade is not none %}
+                            {{ row.latest.grade }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/student/assignments/{{ row.assignment.id }}" class="btn btn-sm btn-primary">View</a>
+                        {% if row.can_submit %}
+                            <a href="/student/assignments/{{ row.assignment.id }}" class="btn btn-sm btn-outline-success">Submit</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

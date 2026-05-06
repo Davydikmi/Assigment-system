@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}{{ submit_text }} - Teacher Module{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">{{ submit_text }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ action_url }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Assignment Title</label>
+                        <input type="text" class="form-control" id="title" name="title" required value="{{ assignment.title if assignment else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="5">{{ assignment.description if assignment else '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="deadline" class="form-label">Deadline</label>
+                        <input type="datetime-local" class="form-control" id="deadline" name="deadline" required value="{{ assignment.deadline.strftime('%Y-%m-%dT%H:%M') if assignment else '' }}">
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="allow_resubmit" name="allow_resubmit" {% if assignment and assignment.allow_resubmit %}checked{% endif %}>
+                        <label class="form-check-label" for="allow_resubmit">Allow students to resubmit</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">{{ submit_text }}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
